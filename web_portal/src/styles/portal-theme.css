@@ -23,23 +23,65 @@ body {
 }
 
 .reference-ui .portal-background {
-  display: none;
+  display:block;
   position:fixed;
   inset:0 0 0 256px;
   z-index:-1;
   pointer-events:none;
-  background:radial-gradient(ellipse at 36% 30%,#f8faff,transparent 56%),linear-gradient(130deg,#e8ecf4,#f6f8fc 64%,#e8edf6)
+  background:#eef1f7 url('/upload-art/portal-background2.png') right top / cover no-repeat
 }
 
-.portal-background-molecule {
-  position:absolute;
-  top:4px;
-  right:32px;
-  width:180px;
-  height:64px;
-  opacity:.38;
+.portal-page-header {
+  display:none;
 }
 
+.portal-page-top {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:24px;
+}
+.reference-ui .portal-page-top .detail-topbar {
+  flex:0 0 auto;
+  width:auto;
+  margin:0 0 12px auto;
+  justify-content:flex-end;
+}
+
+/* Reserve the title band only when there is room for the working content.
+   800 CSS px separates short laptop viewports from taller desktop windows. */
+@media (min-height:800px) {
+  .portal-page-header {
+    display:block;
+    flex:1;
+    min-width:0;
+    padding:4px 16px 0;
+    margin-bottom:28px;
+  }
+  .reference-ui .portal-page-top .detail-topbar {
+    margin-bottom:28px;
+  }
+  .portal-page-header h1 {
+    margin:0;
+    color:var(--text);
+    font-size:clamp(24px, 2.2vw, 32px);
+    font-weight:750;
+    line-height:1.35;
+    text-wrap:balance;
+  }
+  .portal-page-header p {
+    max-width:70ch;
+    margin:6px 0 0;
+    color:#41516e;
+    font-size:14px;
+    line-height:1.6;
+  }
+}
+
+@media (max-width:767px) {
+  .portal-page-top { flex-wrap:wrap; gap:0 12px; }
+  .portal-page-header { flex-basis:100%; padding-inline:0; }
+}
 
 
 .reference-ui .tool-content {
@@ -58,9 +100,26 @@ body {
 .reference-ui .tool-sidebar {
   width:256px!important;
   border:0!important;
-  background:linear-gradient(140deg,#f1f3f9,#fafbfd)!important;
+  background:#fff!important;
   box-shadow:4px 0 18px #263f7510!important;
   font-family:var(--font-family)!important
+}
+
+/* Keep the sidebar white; reveal only the artwork's lower wave region. */
+.reference-ui .tool-sidebar::before {
+  content:"";
+  position:absolute;
+  inset:auto 0 0;
+  height:36%;
+  max-height:360px;
+  background:url('/upload-art/sidebar-background.png') center bottom / 100% auto no-repeat;
+  pointer-events:none;
+  -webkit-mask-image:linear-gradient(to bottom,transparent,#000 28%);
+  mask-image:linear-gradient(to bottom,transparent,#000 28%);
+}
+.reference-ui .tool-sidebar > * {
+  position:relative;
+  z-index:1;
 }
 
 .reference-ui .tool-brand {
@@ -75,12 +134,12 @@ body {
 
 
 .reference-ui .brand-name {
-  font-size:18px!important;
+  font-size:20px!important;
   font-weight:750!important;
   letter-spacing:-.4px!important
 }
 .reference-ui .brand-sub {
-  font-size:10px!important;
+  font-size:12px!important;
   color:#79859b!important;
   font-weight:600!important;
   margin-top:2px
@@ -110,41 +169,49 @@ body {
 }
 
 .reference-ui .tool-sidebar .side-nav {
-  padding:16px!important;
-  gap:23px!important
+  padding:18px 12px!important;
+  gap:18px!important
 }
+.reference-ui .side-group + .side-group {
+  border-top:1px solid #e2e9f5;
+  padding-top:18px;
+  margin-inline:12px;
+}
+.reference-ui .side-group + .side-group .side-links { margin-inline:-12px; }
+.reference-ui .side-group + .side-group .side-group-title { padding-left:6px!important; }
 .reference-ui .side-group-title {
-  margin:0 0 5px!important;
-  padding:0 10px!important;
-  font-size:12px!important;
-  line-height:15px!important;
-  font-weight:600!important;
+  margin:0 0 8px!important;
+  padding:0 18px!important;
+  font-size:13px!important;
+  line-height:18px!important;
+  font-weight:650!important;
   color:#65728c!important
 }
 
 .reference-ui .side-links {
-  gap:0!important
+  gap:3px!important
 }
 .reference-ui .tool-sidebar .side-nav a {
-  height:36px!important;
-  min-height:36px!important;
-  padding:8px 11px!important;
-  gap:13px!important;
-  border-radius:13px!important;
-  font-size:14px!important;
+  height:42px!important;
+  min-height:42px!important;
+  padding:10px 22px!important;
+  gap:18px!important;
+  border-radius:12px!important;
+  font-size:15px!important;
   font-weight:650!important;
   color:#41516e!important
 }
 
 .reference-ui .tool-sidebar .side-nav a svg {
   color:#4e607f!important;
-  width:16px!important;
-  height:16px!important
+  width:19px!important;
+  height:19px!important;
+  flex-shrink:0
 }
 .reference-ui .tool-sidebar .side-nav a.active {
-  background:#dbe3f9!important;
+  background:linear-gradient(100deg,#e8f0ff,#d4e4ff)!important;
   color:#2353cb!important;
-  box-shadow:inset 0 1px 2px #fff6!important
+  box-shadow:none!important
 }
 .reference-ui .tool-sidebar .side-nav a.active svg {
   color:#1855ed!important
@@ -154,8 +221,9 @@ body {
 }
 
 .reference-ui .tool-sidebar .side-secondary {
-  padding:12px 20px 29px!important;
-  border-top:1px solid #e9edf4!important;
+  padding:12px 24px 18px!important;
+  border-top:0!important;
+  background:transparent!important;
   gap:10px!important
 }
 .reference-ui .tool-sidebar .side-secondary .side-evo {
@@ -167,8 +235,8 @@ body {
 }
 .reference-ui .tool-sidebar .side-secondary .side-settings-btn {
   height:42px!important;
-  border-radius:14px!important;
-  background:linear-gradient(140deg,#25314f,#162039)!important;
+  border-radius:12px!important;
+  background:linear-gradient(140deg,#3c619b,#193361)!important;
   color:white!important;
   box-shadow:0 3px 7px #172b4920,inset 0 1px 2px #ffffff20!important;
   font-size:14px!important
@@ -192,13 +260,17 @@ body {
 .reference-ui.is-collapsed .side-secondary {
   padding:12px 8px 29px!important
 }
+.reference-ui.is-collapsed .tool-sidebar .side-nav { padding-inline:8px!important; }
+.reference-ui.is-collapsed .tool-sidebar .side-nav a { padding:0!important; justify-content:center; }
+.reference-ui.is-collapsed .side-group + .side-group { margin-inline:0; }
+.reference-ui.is-collapsed .side-group + .side-group .side-links { margin-inline:0; }
 
 .reference-ui .ucard,.reference-ui .upload-hero {
   border:1px solid #ffffffa8!important;
   border-radius:17px!important;
-  background:linear-gradient(180deg,#ffffff38 0,#ffffffa6 120px,#ffffffef 300px)!important;
-  -webkit-backdrop-filter:blur(2px) saturate(1.06);
-  backdrop-filter:blur(2px) saturate(1.06);
+  background:#fff!important;
+  -webkit-backdrop-filter:none;
+  backdrop-filter:none;
   box-shadow:0 5px 12px #253c6810,inset 0 1px 0 #fff!important
 }
 

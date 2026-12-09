@@ -15,11 +15,11 @@ export default function PortalSidebar({ collapsed, setCollapsed, segment }: { co
 return (        <aside className="tool-sidebar" data-purpose="sidebar-navigation">
           <div className="tool-brand">
             <div className="brand-id">
-              <button type="button" className="brand-logo-btn as-toggle" onClick={collapsed ? () => setCollapsed(false) : undefined} aria-label={collapsed ? "展开侧边栏" : "PolymerLit"} title={collapsed ? "展开侧边栏" : "PolymerLit"} style={collapsed ? { cursor: "pointer" } : undefined} disabled={!collapsed}><img src={logoUrl} alt="PolymerLit" className="brand-logo-img" /></button>
+              <button type="button" className="brand-logo-btn as-toggle" onClick={collapsed ? () => setCollapsed(false) : undefined} aria-label={collapsed ? "展开侧边栏" : "PolyLit"} title={collapsed ? "展开侧边栏" : "PolyLit"} style={collapsed ? { cursor: "pointer" } : undefined} disabled={!collapsed}><img src={logoUrl} alt="PolyLit" className="brand-logo-img" /></button>
               
               {!collapsed && (
                 <span className="brand-text">
-                  <strong className="brand-name">PolymerLit</strong>
+                  <strong className="brand-name">PolyLit</strong>
                   <span className="brand-sub">高分子文献智能抽取</span>
                 </span>
               )}

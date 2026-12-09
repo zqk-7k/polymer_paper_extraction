@@ -1,4 +1,4 @@
-# PolymerLit Extractor Web Tool
+# PolyLit Extractor Web Tool
 
 这是高分子论文抽取流水线的本地在线工作台。
 

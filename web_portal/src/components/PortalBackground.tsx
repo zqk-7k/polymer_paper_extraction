@@ -1,4 +1,4 @@
-/** Shared high-resolution raster artwork; no runtime molecular SVG. */
+/** Shared decorative background supplied by the user. */
 export default function PortalBackground() {
-  return <div className="portal-background" aria-hidden="true"><div className="portal-background-molecule" /></div>;
+  return <div className="portal-background" aria-hidden="true" />;
 }

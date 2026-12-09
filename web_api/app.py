@@ -128,7 +128,7 @@ FAILURE_FILES = {
     "stage5": "stage5_failure.json",
 }
 
-app = FastAPI(title="PolymerLit Extractor API", version="0.3.0")
+app = FastAPI(title="PolyLit Extractor API", version="0.3.0")
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[

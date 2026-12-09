@@ -839,7 +839,7 @@
 }
 
 .reference-ui .pdf-drop .ant-upload-drag::after {
-  background:url('/upload-art/document-decoration.png') center/contain no-repeat;
+  background:url('/upload-art/document-decoration2.png') center/contain no-repeat;
   transform:none;
   opacity:.7;
   width:125px;
@@ -914,18 +914,18 @@
 }
 
 
-.reference-ui .upload-extra .faq-card::before {
+/* .reference-ui .upload-extra .faq-card::before {
   content:'';
   position:absolute;
   inset:0;
   background:url('/upload-art/molecular-faq-large.png') center top / cover no-repeat;
   opacity:.36;
   pointer-events:none;
-}
+} */
 .reference-ui .faq-card > * { position:relative; }
-@media(max-width:560px) {
+/* @media(max-width:560px) {
   .reference-ui .upload-extra .faq-card::before { opacity:.3; background-position:right top; }
-}
+} */
 
 /* Both background layers must fill the card: legacy fixed gradient sizes
    otherwise expose a seam once the card grows beyond 800px. */

@@ -1,8 +1,8 @@
 
-import { ArrowLeft, Download, FileSearch } from "lucide-react";
+import { Download, FileSearch } from "lucide-react";
 import { Button, ConfigProvider, Space, Tooltip } from "antd";
 import zhCN from "antd/locale/zh_CN";
-import { Link, Navigate, Outlet, Route, Routes, useLocation, useNavigate } from "react-router-dom";
+import { Link, Navigate, Outlet, Route, Routes, useLocation } from "react-router-dom";
 import { ExtractionProvider, useExtraction } from "./store/extraction";
 import { displayPaperTitle } from "./utils/format";
 import { EntityDrawer, EvidenceDrawer, PolyInfoComparisonDrawer } from "./components/drawers";
@@ -12,30 +12,29 @@ import PortalBackground from "./components/PortalBackground";
 
 import logoUrl from "./assets/logo2.png";
 
+const pageHeadings: Record<string, { title: string; description: string }> = {
+  upload: { title: "文献数据智能抽取", description: "从高分子文献中高效、精准地提取结构、性能与实验数据" },
+  history: { title: "历史抽取任务", description: "查看文献抽取进度与历史记录，继续审核已完成的任务" },
+  batch: { title: "批处理结果", description: "集中浏览批量文献抽取结果，定位待审核的数据与原文证据" },
+  polyinfo: { title: "批次对照", description: "对照不同批次的聚合物数据，查看结构与性能信息的差异" },
+  results: { title: "文献抽取结果", description: "浏览文献中的聚合物、样品与性能数据，结合原文证据进行审核" },
+  polymer: { title: "聚合物详情", description: "查看聚合物结构、关联样品与性能信息，追溯文献中的数据来源" },
+  sample: { title: "样品详情", description: "查看样品配方、加工条件与测试数据，核对对应的原文证据" },
+};
+
 function AppShell() {
   const pathname = useLocation().pathname;
-  const navigate = useNavigate();
   const segment = pathname.split("/")[1] || "upload";
+  const heading = pageHeadings[segment] ?? pageHeadings.upload;
   const store = useExtraction();
   const {
     mounted, collapsed, setCollapsed, contextHolder, candidate, dataSource,
     selectedEvidence, setSelectedEvidence, selectedEntity, setSelectedEntity,
     polyInfoComparison, polyInfoComparisonLoading, setPolyInfoComparison,
-    pdfUrl, downloadJson, returnToResultList, selectedPolymerId,
+    pdfUrl, downloadJson,
   } = store;
   const onDetailPage = Boolean(candidate) && ["results", "polymer", "sample"].includes(segment);
   const showCandidateWarning = Boolean(candidate) && candidate.publication.validation_status === "not_validated";
-  const backLabel =
-    segment === "polymer" ? "返回抽取结果"
-    : dataSource === "batch" ? "返回批处理列表"
-    : dataSource === "sample" ? "返回上传页"
-    : dataSource === "task" ? "返回历史任务"
-    : "返回结果列表";
-  const handleBannerBack = () => {
-    if (segment === "results") returnToResultList();
-    else if (segment === "polymer") navigate("/results");
-    else navigate(selectedPolymerId ? "/polymer" : "/results");
-  };
   const candidateTooltip = showCandidateWarning
     ? `候选结果 · 尚未完成科学语义校验。结论仅供人工审核，不可直接入库或统计，请以原文证据与 PDF 为准。${dataSource === "task" ? "（网页抽取）" : dataSource === "batch" ? "（离线批处理）" : dataSource === "sample" ? "（内置示例）" : ""}`
     : candidate ? displayPaperTitle(candidate.paper, "抽取结果") : "抽取结果";
@@ -45,9 +44,9 @@ function AppShell() {
 
   if (!mounted) {
     return (
-      <main className="portal-boot" aria-label="正在加载 PolymerLit Extractor">
-        <div className="boot-logo"><img src={logoUrl} alt="PolymerLit" width={52} height={52} /></div>
-        <strong>PolymerLit Extractor</strong>
+      <main className="portal-boot" aria-label="正在加载 PolyLit Extractor">
+        <div className="boot-logo"><img src={logoUrl} alt="PolyLit" width={52} height={52} /></div>
+        <strong>PolyLit Extractor</strong>
         <span>正在加载文献抽取工作台…</span>
       </main>
     );
@@ -88,11 +87,13 @@ function AppShell() {
 
         <PortalBackground />
         <main className="tool-content" id="main-content" data-page={segment}>
+          <div className="portal-page-top">
+          <header className="portal-page-header">
+            <h1>{heading.title}</h1>
+            <p>{heading.description}</p>
+          </header>
           {onDetailPage && (
             <div className={segment === "sample" ? "detail-topbar sample-no-back" : "detail-topbar"}>
-              {segment !== "sample" && (
-                <Button icon={<ArrowLeft size={15} />} onClick={handleBannerBack}>{backLabel}</Button>
-              )}
               <Space>
                 <Tooltip placement="bottom" title={candidateTooltip}><span className="detail-help" style={{ display: "inline-grid", placeItems: "center", width: 22, height: 22, borderRadius: "50%", border: showCandidateWarning ? "1px solid #f4c98f" : "1px solid #c3cbd6", background: showCandidateWarning ? "#fff1df" : "transparent", color: showCandidateWarning ? "#a34f05" : "#7b879b", fontSize: 12, fontWeight: 700, lineHeight: 1, cursor: "help" }}>{showCandidateWarning ? "!" : "?"}</span></Tooltip>
                 <Button href={pdfUrl} target="_blank" icon={<FileSearch size={15} />}>原文</Button>
@@ -100,6 +101,7 @@ function AppShell() {
               </Space>
             </div>
           )}
+          </div>
           {/* candidate-banner 已注释隐藏（sample / results / polymer 页面不再展示）。
           {onDetailPage && (
             <div className="candidate-banner in-content" role="note">

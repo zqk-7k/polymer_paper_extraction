@@ -30,5 +30,5 @@ if (-not (Get-NetTCPConnection -State Listen -LocalPort $FrontendPort -ErrorActi
 }
 
 Start-Sleep -Seconds 4
-Write-Host "PolymerLit Extractor: http://localhost:$FrontendPort"
+Write-Host "PolyLit Extractor: http://localhost:$FrontendPort"
 Write-Host "Extraction API:       http://localhost:$ApiPort/api/health"

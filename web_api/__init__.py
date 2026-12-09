@@ -1,1 +1,1 @@
-"""Local API adapter for the PolymerLit extraction portal."""
+"""Local API adapter for the PolyLit extraction portal."""

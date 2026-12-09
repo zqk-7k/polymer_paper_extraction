@@ -1,5 +1,5 @@
 ---
-name: PolymerLit Portal
+name: PolyLit Portal
 description: Screenshot-led blue-gray portal with pale layered surfaces and compact native controls.
 colors:
   brand: "#2457ce"
@@ -90,7 +90,7 @@ components:
     padding: "1px 7px"
 ---
 
-# Design System: PolymerLit Portal
+# Design System: PolyLit Portal
 
 ## Overview
 
