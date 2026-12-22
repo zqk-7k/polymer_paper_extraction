@@ -32,6 +32,7 @@ type ExtractionContextValue = {
   mineruApiKey: string;
   setMineruApiKey: (v: string) => void;
   job: ExtractionJob | null;
+  submittedTaskIds: string[];
   health: HealthState | null;
   apiChecked: boolean;
   uploading: boolean;
@@ -90,6 +91,7 @@ export function useExtraction() {
 const STORAGE_KEY = "polyextract-web-state-v1";
 
 type PersistedState = {
+  submittedTaskIds?: string[];
   candidate: CandidateData | null;
   graphPayload: GraphPayload | null;
   dataSource: DataSource;
@@ -119,6 +121,7 @@ export function ExtractionProvider({ children }: { children: React.ReactNode }) 
   const [dmxApiKey, setDmxApiKey] = useState("");
   const [mineruApiKey, setMineruApiKey] = useState("");
   const [job, setJob] = useState<ExtractionJob | null>(() => persisted?.job ?? null);
+  const [submittedTaskIds, setSubmittedTaskIds] = useState<string[]>(() => persisted?.submittedTaskIds ?? []);
   const [health, setHealth] = useState<HealthState | null>(null);
   const [apiChecked, setApiChecked] = useState(false);
   const [uploading, setUploading] = useState(false);
@@ -166,12 +169,12 @@ export function ExtractionProvider({ children }: { children: React.ReactNode }) 
 
   useEffect(() => {
     try {
-      const snapshot: PersistedState = { candidate, graphPayload, dataSource, selectedBatch, selectedPolymerId, selectedSampleId, job };
+      const snapshot: PersistedState = { candidate, graphPayload, dataSource, selectedBatch, selectedPolymerId, selectedSampleId, job, submittedTaskIds };
       window.sessionStorage.setItem(STORAGE_KEY, JSON.stringify(snapshot));
     } catch {
       // sessionStorage 可能不可用或超限，忽略即可，页面状态仍保留在内存中。
     }
-  }, [candidate, graphPayload, dataSource, selectedBatch, selectedPolymerId, selectedSampleId, job]);
+  }, [candidate, graphPayload, dataSource, selectedBatch, selectedPolymerId, selectedSampleId, job, submittedTaskIds]);
 
   const checkHealth = useCallback(async () => {
     try {
@@ -289,24 +292,6 @@ export function ExtractionProvider({ children }: { children: React.ReactNode }) 
   );
 
   useEffect(() => {
-    if (!mounted || !health || job || candidate) return;
-    const restoreLatestTask = async () => {
-      try {
-        const response = await fetch(`${API_BASE}/api/tasks?limit=1`);
-        if (!response.ok) return;
-        const tasks = (await response.json()) as ExtractionJob[];
-        const latest = tasks[0];
-        if (!latest) return;
-        setJob(latest);
-        if (latest.result_ready) await loadTaskResult(latest);
-      } catch {
-        // Restoring the latest local task is optional; upload remains available.
-      }
-    };
-    void restoreLatestTask();
-  }, [mounted, health, job, candidate, loadTaskResult]);
-
-  useEffect(() => {
     if (!job || !["queued", "running"].includes(job.status)) return;
     const poll = window.setInterval(async () => {
       try {
@@ -334,6 +319,7 @@ export function ExtractionProvider({ children }: { children: React.ReactNode }) 
       const payload = await response.json();
       if (!response.ok) throw new Error(payload.detail || "任务创建失败");
       setJob(payload as ExtractionJob);
+      setSubmittedTaskIds((ids) => [...ids, (payload as ExtractionJob).task_id]);
       setCandidate(null);
       setGraphPayload(null);
       setDataSource("task");
@@ -509,6 +495,7 @@ export function ExtractionProvider({ children }: { children: React.ReactNode }) 
       mineruApiKey,
       setMineruApiKey,
       job,
+      submittedTaskIds,
       health,
       apiChecked,
       uploading,
@@ -556,7 +543,7 @@ export function ExtractionProvider({ children }: { children: React.ReactNode }) 
       openSamplePage,
     }),
     [
-      mounted, collapsed, contextHolder, selectedFile, dmxApiKey, mineruApiKey, job, health,
+      mounted, collapsed, contextHolder, selectedFile, dmxApiKey, mineruApiKey, job, submittedTaskIds, health,
       apiChecked, uploading, candidate, graphPayload, dataSource, selectedBatch, historyTasks,
       batchResults, batchCollections, selectedBatchCollectionId, polyInfoResults,
       polyInfoComparison, polyInfoComparisonLoading, archiveLoading, selectedPolymerId,

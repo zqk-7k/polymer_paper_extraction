@@ -9,9 +9,10 @@ import "./style.css";
 const { Text } = Typography;
 const { Dragger } = Upload;
 
-function UploadPage({ file, job, health, apiChecked, uploading, dmxApiKey, mineruApiKey, onFile, onDmxApiKey, onMineruApiKey, onStart, onRefresh, onLoadSample, onOpenResults }: {
+function UploadPage({ file, job, showJobError, health, apiChecked, uploading, dmxApiKey, mineruApiKey, onFile, onDmxApiKey, onMineruApiKey, onStart, onRefresh, onLoadSample, onOpenResults }: {
   file: File | null;
   job: ExtractionJob | null;
+  showJobError: boolean;
   health: HealthState | null;
   apiChecked: boolean;
   uploading: boolean;
@@ -152,7 +153,7 @@ function UploadPage({ file, job, health, apiChecked, uploading, dmxApiKey, miner
           </ol>
 
           <div className="pipe-foot">
-            {job?.status === "failed" && job.error && (
+            {showJobError && job?.status === "failed" && job.error && (
               <details>
                 <summary>查看任务错误</summary>
                 <Alert type="error" showIcon message="任务未完成" description={job.error} className="upload-alert" />
@@ -207,6 +208,7 @@ export default function UploadRoute() {
   return (
     <UploadPage
       file={s.selectedFile} job={s.job} health={s.health} apiChecked={s.apiChecked}
+      showJobError={Boolean(s.job && s.submittedTaskIds.includes(s.job.task_id))}
       uploading={s.uploading} dmxApiKey={s.dmxApiKey} mineruApiKey={s.mineruApiKey}
       onFile={s.setSelectedFile} onDmxApiKey={s.setDmxApiKey} onMineruApiKey={s.setMineruApiKey}
       onStart={() => void s.startExtraction()} onRefresh={() => void s.checkHealth()}
